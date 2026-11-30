@@ -44,7 +44,8 @@ write_output() {
   local value="$2"
 
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
-    local delimiter="ENDTEST_${name}_$$_${RANDOM}"
+    local delimiter
+    delimiter="ENDTEST_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
     {
       printf '%s<<%s\n' "$name" "$delimiter"
       printf '%s\n' "$value"

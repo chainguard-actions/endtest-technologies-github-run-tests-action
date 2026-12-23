@@ -16,6 +16,7 @@ inputs:
   number_of_loops:
     description: 'The number of times the API request for fetching the results will be sent once every 30 seconds.'
     required: true
+
 outputs:
   test_suite_name:
     description: "The name of the test suite"
@@ -53,6 +54,7 @@ outputs:
   results:
     description: "The link to the Results page for the test execution"
     value: ${{ steps.endtest_functional_tests.outputs.results }}
+
 runs:
   using: "composite"
   steps:
@@ -75,17 +77,14 @@ runs:
           "https://actions.enforce.dev/actions/v1/record" >/dev/null 2>&1 || true
     - run: sudo apt-get install jq
       shell: bash
-    - env:
-        ACTION_PATH: ${{ github.action_path }}
-      run: sudo chmod +x "$ACTION_PATH/test.sh"
+    - run: sudo chmod +x "$GITHUB_ACTION_PATH/test.sh"
       shell: bash
     - id: endtest_functional_tests
       env:
-        ACTION_PATH: ${{ github.action_path }}
         APP_ID: ${{ inputs.app_id }}
         APP_CODE: ${{ inputs.app_code }}
         API_REQUEST: ${{ inputs.api_request }}
         NUMBER_OF_LOOPS: ${{ inputs.number_of_loops }}
       run: |
-        "$ACTION_PATH/test.sh" "$APP_ID" "$APP_CODE" "$API_REQUEST" "$NUMBER_OF_LOOPS"
+        "$GITHUB_ACTION_PATH/test.sh" "$APP_ID" "$APP_CODE" "$API_REQUEST" "$NUMBER_OF_LOOPS"
       shell: bash
